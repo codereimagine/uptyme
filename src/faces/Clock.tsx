@@ -79,13 +79,10 @@ export function Clock({ frame }: ClockProps) {
     };
   }, [smooth]);
 
-  // When snap mode, sync fraction with the engine frame's wall-clock minute.
-  useEffect(() => {
-    if (smooth) return;
-    setFrac(snapFrac);
-  }, [smooth, snapFrac]);
-
-  const elapDashOffset = DIAL_CIRCUMFERENCE * (1 - frac);
+  // Snap mode reads the engine frame's wall-clock minute directly; only the
+  // smooth rotor needs state.
+  const shownFrac = smooth ? frac : snapFrac;
+  const elapDashOffset = DIAL_CIRCUMFERENCE * (1 - shownFrac);
 
   return (
     <svg viewBox="0 0 200 200">

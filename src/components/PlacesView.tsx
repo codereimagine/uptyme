@@ -67,16 +67,25 @@ export function PlacesView({
     persistSavedPlaces(next);
   }
 
-  // Reset transient state every time the view opens/closes.
-  useEffect(() => {
-    if (!open) {
+  // Reset transient state every time the view opens/closes. Done while
+  // rendering when `open` changes (React's "adjusting state when a prop
+  // changes"), so no extra render pass follows.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSaved(loadSavedPlaces());
+    } else {
       setQuery('');
       setResults([]);
       setSearching(false);
       setSearchError(false);
-      return;
     }
-    setSaved(loadSavedPlaces());
+  }
+
+  // Focus the search field once the open animation has started.
+  useEffect(() => {
+    if (!open) return;
     const t = setTimeout(() => inputRef.current?.focus(), 180);
     return () => clearTimeout(t);
   }, [open]);

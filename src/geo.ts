@@ -166,7 +166,7 @@ export async function acquireLocation(deps: AcquireDeps = {}): Promise<GeoFix | 
   const isEnabled = (): boolean =>
     typeof deps.enabled === 'function' ? deps.enabled() : (deps.enabled ?? readGeoEnabled());
   if (!isEnabled()) return null;
-  let gps: { lat: number; lon: number } | null = null;
+  let gps: { lat: number; lon: number } | null;
   try {
     gps = await gpsFix('geo' in deps ? deps.geo : defaultGeolocation(), deps.watchdogMs);
   } catch {

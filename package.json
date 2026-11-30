@@ -19,15 +19,16 @@
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.0.1",
+    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "~6.0.2",
-    "vite": "^8.0.10",
-    "vitest": "^5.0.2"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "glob": "14.0.3",
     "minimatch@^10.0.0": "11.0.3",
     "@trickfilm400/rollup-plugin-off-main-thread": "4.0.0",
-    "deepmerge": "4.1.2"
+    "deepmerge": "4.1.2",
+    "@babel/plugin-transform-runtime": "^7.29.0"
   }
 }

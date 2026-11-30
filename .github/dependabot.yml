@@ -9,6 +9,14 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
+    # Held majors. Ignoring by update type never blocks security updates.
+    # Remove a rule when its condition is met; the dependency plan in the
+    # vault tracks both.
+    ignore:
+      # TypeScript 7+: wait until typescript-eslint supports it (its peer
+      # range was typescript >=4.8.4 <6.1.0 on 2026-11-30).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

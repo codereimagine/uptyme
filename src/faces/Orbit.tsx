@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SunPosition } from '../engine';
 import { useSettings } from '../store/settings';
 import type { Frame } from '../useTicker';
@@ -62,10 +62,7 @@ export function Orbit({ frame }: OrbitProps) {
   const snapFrac = (now.getHours() * 60 + now.getMinutes()) / 1440;
   const [frac, setFrac] = useState<number>(smooth ? fracOfDay(new Date()) : snapFrac);
   useEffect(() => {
-    if (!smooth) {
-      setFrac(snapFrac);
-      return;
-    }
+    if (!smooth) return;
     let cancelled = false;
     let raf = 0;
     const tick = () => {
@@ -78,9 +75,11 @@ export function Orbit({ frame }: OrbitProps) {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [smooth, snapFrac]);
+  }, [smooth]);
 
-  const elapDashOffset = DIAL_CIRCUMFERENCE * (1 - frac);
+  // Snap mode reads the engine frame's wall-clock minute directly.
+  const shownFrac = smooth ? frac : snapFrac;
+  const elapDashOffset = DIAL_CIRCUMFERENCE * (1 - shownFrac);
   // Seconds-hand: full 360° rotation per minute (6°/sec — perceptibly fast).
   // In smooth mode reads Date.now() so sub-second ms feeds continuous sweep.
   // In snap mode uses the engine frame's seconds (steps once per data tick).
@@ -101,7 +100,10 @@ export function Orbit({ frame }: OrbitProps) {
     moon: targetMoon,
   });
   const targetRef = useRef({ sun: targetSun, moon: targetMoon });
-  targetRef.current = { sun: targetSun, moon: targetMoon };
+  // latest target for the rAF loop, updated after commit rather than during render
+  useLayoutEffect(() => {
+    targetRef.current = { sun: targetSun, moon: targetMoon };
+  });
 
   useEffect(() => {
     let raf = 0;

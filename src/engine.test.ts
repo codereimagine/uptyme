@@ -17,25 +17,26 @@ function wrapDelta(c: number, r: number): number {
   return d;
 }
 
-describe('P1.1 sunCalc — NOAA fixture (Meeus ch. 25)', () => {
+describe('P1.1 sunCalc — reference fixture (Meeus ch. 25)', () => {
   const fixture = new Date(Date.UTC(2026, 4, 26, 16, 0, 0));
-  // Reference computed at the fixture location (New York). Pinned explicitly so this
-  // validates the sunCalc MATH independent of the app's default location — which moved to
-  // Greenwich in 875dfb7, and that location move (not any math change) is what broke this test.
-  const REF_LAT = 40.71;
-  const REF_LON = -74.01;
-  const REF_ALT = 67.4765;
-  const REF_AZ = 146.0315;
+  // References computed with astronomy-engine, an independent implementation, at the
+  // screenshot cities (night, morning, midday at the fixture instant). Pinned explicitly so
+  // this validates the sunCalc MATH independent of the app's default location (Greenwich since 875dfb7).
+  const REFS = [
+    { city: 'Tokyo', lat: 35.6762, lon: 139.6503, alt: -29.9317, az: 22.0061 },
+    { city: 'Anchorage', lat: 61.2181, lon: -149.9003, alt: 18.8765, az: 80.1254 },
+    { city: 'New York', lat: 40.7128, lon: -74.006, alt: 67.4765, az: 146.0315 },
+  ];
   const TOL = 0.5;
 
-  it('alt within ±0.5° of NOAA reference', () => {
-    const r = sunCalc(fixture, REF_LAT, REF_LON);
-    expect(Math.abs(r.alt - REF_ALT)).toBeLessThanOrEqual(TOL);
+  it.each(REFS)('$city: alt within ±0.5° of reference', ({ lat, lon, alt }) => {
+    const r = sunCalc(fixture, lat, lon);
+    expect(Math.abs(r.alt - alt)).toBeLessThanOrEqual(TOL);
   });
 
-  it('az within ±0.5° of NOAA reference', () => {
-    const r = sunCalc(fixture, REF_LAT, REF_LON);
-    expect(Math.abs(r.az - REF_AZ)).toBeLessThanOrEqual(TOL);
+  it.each(REFS)('$city: az within ±0.5° of reference', ({ lat, lon, az }) => {
+    const r = sunCalc(fixture, lat, lon);
+    expect(Math.abs(r.az - az)).toBeLessThanOrEqual(TOL);
   });
 });
 
